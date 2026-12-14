@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #0B0B10;
+  --panel: #15151C;
+  --text: #F5F5F7;
+  --muted: #9A9AA8;
+  --primary: #FF3B3B;
+  --secondary: #19E3FF;
+  --gym: #FF3B3B;
+  --gym-ink: var(--gym);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+}
+
+/* Light Architectural Theme for all non-lobby routes */
+body.theme-light {
+  --bg: #F4F6FA;
+  --panel: #FFFFFF;
+  --text: #0F172A;
+  --muted: #334155;
+  --gym-ink: color-mix(in srgb, var(--gym) 68%, #0F172A);
+  background-color: var(--bg) !important;
+  color: var(--text) !important;
+}
+
+html:has(body.theme-light),
+body.theme-light #root {
+  background-color: #F4F6FA;
+  color: #0F172A;
+}
+
+/* 3D routes lock viewport scrolling cleanly */
+.viewport-lock {
+  height: 100vh;
+  height: 100dvh;
+  width: 100vw;
+  overflow: hidden;
+  position: relative;
+}
+
+.glass-panel {
+  background: rgba(21, 21, 28, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 28px color-mix(in srgb, var(--gym) 16%, transparent);
+}
+
+.theme-light .glass-panel {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.10), 0 0 24px color-mix(in srgb, var(--gym) 12%, transparent);
+}
+
+.gym-glow-border {
+  border-color: color-mix(in srgb, var(--gym) 55%, rgba(255, 255, 255, 0.15));
+  box-shadow: 0 0 24px color-mix(in srgb, var(--gym) 32%, transparent);
+}
+
+.theme-light .gym-glow-border {
+  border-color: color-mix(in srgb, var(--gym) 50%, rgba(15, 23, 42, 0.14));
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08), 0 0 22px color-mix(in srgb, var(--gym) 22%, transparent);
+}
+
+.gym-btn {
+  background-color: var(--gym);
+  color: #0B0B10;
+  font-weight: 700;
+  box-shadow: 0 0 22px color-mix(in srgb, var(--gym) 45%, transparent);
+}
+
+.theme-light .gym-btn {
+  background-color: var(--gym);
+  color: #0B0B10;
+  font-weight: 700;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--gym) 32%, transparent);
+}
+
+.gym-btn:hover {
+  filter: brightness(1.06);
+}
+
+/* Custom thin scrollbar inside panels & 2D pages */
+.panel-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.panel-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 999px;
+}
+.panel-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+}
+
+.theme-light .panel-scroll::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.05);
+}
+.theme-light .panel-scroll::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
