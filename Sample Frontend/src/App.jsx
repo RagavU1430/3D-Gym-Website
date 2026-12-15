@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { MotionConfig, motion } from 'framer-motion';
 import Toast from './components/ui/Toast';
@@ -6,9 +6,9 @@ import useAppStore from './store/useAppStore';
 
 import HomePage from './pages/HomePage';
 import GymsDirectoryPage from './pages/GymsDirectoryPage';
+import GymDetailPage from './pages/GymDetailPage';
 import AboutPage from './pages/AboutPage';
 
-const GymDetailPage = lazy(() => import('./pages/GymDetailPage'));
 const AdminLoginPage = lazy(() => import('./pages/AdminLoginPage'));
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
@@ -41,8 +41,8 @@ class AppErrorBoundary extends React.Component {
 
 function ScrollToTop() {
   const { pathname } = useLocation();
-  useEffect(() => {
-    window.scrollTo(0, 0);
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [pathname]);
   return null;
 }
@@ -84,24 +84,26 @@ function AnimatedRoutes({ onToast }) {
   const location = useLocation();
 
   return (
-    <Suspense fallback={<RouteFallback />}>
-      <motion.div
-        key={location.pathname}
-        initial={{ opacity: 0.85 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.16, ease: 'easeOut' }}
-      >
-        <Routes location={location}>
-          <Route path="/" element={<HomePage onToast={onToast} />} />
-          <Route path="/gyms" element={<GymsDirectoryPage onToast={onToast} />} />
-          <Route path="/gym/:slug" element={<GymDetailPage onToast={onToast} />} />
-          <Route path="/about" element={<AboutPage onToast={onToast} />} />
-          <Route path="/admin/login" element={<AdminLoginPage />} />
-          <Route path="/admin" element={<AdminDashboardPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </motion.div>
-    </Suspense>
+    <div className="min-h-[100svh] bg-[#032568]">
+      <Suspense fallback={<RouteFallback />}>
+        <motion.div
+          key={location.pathname}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <Routes location={location}>
+            <Route path="/" element={<HomePage onToast={onToast} />} />
+            <Route path="/gyms" element={<GymsDirectoryPage onToast={onToast} />} />
+            <Route path="/gym/:slug" element={<GymDetailPage onToast={onToast} />} />
+            <Route path="/about" element={<AboutPage onToast={onToast} />} />
+            <Route path="/admin/login" element={<AdminLoginPage />} />
+            <Route path="/admin" element={<AdminDashboardPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </motion.div>
+      </Suspense>
+    </div>
   );
 }
 

@@ -121,9 +121,10 @@ export default function HomePage({ onToast }) {
   const [trialOpen, setTrialOpen] = useState(false);
   const [payPlan, setPayPlan] = useState(null);
 
-  // Full-screen hero background video (autoplay fallback + pause when hidden/off-screen + reduced motion)
+  // Full-screen hero background video (smooth fade-in once ready, zero stale-frame flash)
   const heroRef = useRef(null);
   const heroVideoRef = useRef(null);
+  const [videoReady, setVideoReady] = useState(false);
 
   useEffect(() => {
     const video = heroVideoRef.current;
@@ -281,13 +282,16 @@ export default function HomePage({ onToast }) {
           <video
             ref={heroVideoRef}
             src="/assets/3d-vid.mp4"
-            poster="/images/hero-studio.jpg"
             autoPlay
             loop
             muted
             playsInline
             preload="auto"
-            className="h-full w-full object-cover object-center"
+            onLoadedData={() => setVideoReady(true)}
+            onCanPlay={() => setVideoReady(true)}
+            className={`h-full w-full object-cover object-center transition-opacity duration-500 ${
+              videoReady ? 'opacity-100' : 'opacity-0'
+            }`}
           />
           <div className="absolute inset-0 bg-gradient-to-b from-[#032568]/72 via-[#0A2D75]/44 to-[#032568]/82" />
         </div>

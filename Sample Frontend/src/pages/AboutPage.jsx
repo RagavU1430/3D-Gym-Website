@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -51,6 +51,7 @@ const STATS = [
 export default function AboutPage({ onToast }) {
   const heroRef = useRef(null);
   const videoRef = useRef(null);
+  const [videoReady, setVideoReady] = useState(false);
 
   useEffect(() => {
     setPageMeta({
@@ -135,7 +136,11 @@ export default function AboutPage({ onToast }) {
           muted
           playsInline
           preload="auto"
-          className="h-full w-full object-cover object-center"
+          onLoadedData={() => setVideoReady(true)}
+          onCanPlay={() => setVideoReady(true)}
+          className={`h-full w-full object-cover object-center transition-opacity duration-500 ${
+            videoReady ? 'opacity-100' : 'opacity-0'
+          }`}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#021844]/72 via-[#0A2D75]/44 to-[#021844]/84" />
       </div>
@@ -152,7 +157,7 @@ export default function AboutPage({ onToast }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             className="font-volta-display text-white"
-            style={{ fontSize: 'clamp(3rem, 10vw, 9rem)', fontWeight: 200, lineHeight: 0.94 }}
+            style={{ fontSize: 'clamp(3.25rem, 11vw, 9.5rem)', lineHeight: 0.94 }}
           >
             STRONGER TOGETHER
           </motion.h1>

@@ -161,12 +161,12 @@
 }
 
 .font-volta-display {
-  font-family: 'Outfit', 'Space Grotesk', 'Inter', sans-serif;
-  font-weight: 300;
-  letter-spacing: -0.03em;
-  line-height: 0.92;
+  font-family: 'Anton', 'Barlow Condensed', Impact, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 0.94;
   text-transform: uppercase;
-  text-shadow: 0 6px 32px rgba(2, 24, 68, 0.42);
+  text-shadow: 0 8px 34px rgba(2, 24, 68, 0.58);
 }
 
 .btn-volta-white {

@@ -40,6 +40,7 @@ export default function GymsDirectoryPage({ onToast }) {
 
   const heroRef = useRef(null);
   const videoRef = useRef(null);
+  const [videoReady, setVideoReady] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -302,7 +303,11 @@ export default function GymsDirectoryPage({ onToast }) {
           muted
           playsInline
           preload="auto"
-          className="h-full w-full object-cover object-center"
+          onLoadedData={() => setVideoReady(true)}
+          onCanPlay={() => setVideoReady(true)}
+          className={`h-full w-full object-cover object-center transition-opacity duration-500 ${
+            videoReady ? 'opacity-100' : 'opacity-0'
+          }`}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#021844]/72 via-[#0A2D75]/44 to-[#021844]/84" />
       </div>
@@ -320,7 +325,7 @@ export default function GymsDirectoryPage({ onToast }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             className="font-volta-display text-white"
-            style={{ fontSize: 'clamp(3rem, 10vw, 9rem)', fontWeight: 200, lineHeight: 0.94 }}
+            style={{ fontSize: 'clamp(3.25rem, 11vw, 9.5rem)', lineHeight: 0.94 }}
           >
             FIND YOUR GYM
           </motion.h1>
