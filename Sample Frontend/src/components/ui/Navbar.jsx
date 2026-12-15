@@ -54,7 +54,7 @@ export default function Navbar({ transparentOverHero = false, onOpenTrial }) {
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
           isSolid
-            ? 'border-b border-black/[0.06] bg-white/92 text-[#0C0D10] backdrop-blur-xl'
+            ? 'border-b border-white/15 bg-[#021844]/85 text-white backdrop-blur-xl'
             : 'bg-transparent text-white'
         }`}
       >
@@ -64,18 +64,10 @@ export default function Navbar({ transparentOverHero = false, onOpenTrial }) {
             onClick={() => playClickSound()}
             className="flex min-h-[44px] items-center gap-2"
           >
-            <span
-              className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
-                isSolid ? 'bg-[#032568] text-white' : 'bg-white/15 text-white backdrop-blur'
-              }`}
-            >
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-white backdrop-blur transition-colors">
               <Activity className="h-4 w-4" strokeWidth={2.2} />
             </span>
-            <span
-              className={`font-grotesk text-lg font-bold tracking-[0.06em] uppercase ${
-                isSolid ? 'text-[#0C0D10]' : 'text-white'
-              }`}
-            >
+            <span className="font-grotesk text-lg font-bold tracking-[0.06em] uppercase text-white">
               GYMVERSE
             </span>
           </Link>
@@ -92,22 +84,14 @@ export default function Navbar({ transparentOverHero = false, onOpenTrial }) {
                   to={item.to}
                   onClick={() => playClickSound()}
                   className={`relative inline-flex min-h-[44px] items-center rounded-full px-4 text-sm font-medium transition-colors duration-200 ${
-                    isSolid
-                      ? active
-                        ? 'text-white'
-                        : 'text-[#525866] hover:text-[#0C0D10]'
-                      : active
-                      ? 'text-white'
-                      : 'text-white/75 hover:text-white'
+                    active ? 'text-white' : 'text-white/75 hover:text-white'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="nav-active-pill"
                       transition={{ type: 'spring', stiffness: 400, damping: 34 }}
-                      className={`absolute inset-x-0 inset-y-1.5 -z-10 rounded-full ${
-                        isSolid ? 'bg-[#032568]' : 'border border-white/25 bg-white/15 backdrop-blur'
-                      }`}
+                      className="absolute inset-x-0 inset-y-1.5 -z-10 rounded-full border border-white/25 bg-white/20 backdrop-blur"
                       aria-hidden="true"
                     />
                   )}
@@ -125,11 +109,7 @@ export default function Navbar({ transparentOverHero = false, onOpenTrial }) {
                   playClickSound();
                   onOpenTrial();
                 }}
-                className={`hidden items-center gap-1.5 rounded-full px-5 min-h-[40px] text-sm font-semibold transition-all sm:inline-flex ${
-                  isSolid
-                    ? 'bg-[#032568] text-white hover:bg-[#123E98]'
-                    : 'bg-white text-[#0C0D10] hover:bg-slate-100'
-                }`}
+                className="hidden min-h-[40px] items-center gap-1.5 rounded-full bg-white px-5 text-sm font-semibold text-[#0C0D10] transition-all hover:bg-slate-100 sm:inline-flex"
               >
                 Free Trial
               </button>
@@ -137,11 +117,7 @@ export default function Navbar({ transparentOverHero = false, onOpenTrial }) {
               <Link
                 to="/about#partner"
                 onClick={() => playClickSound()}
-                className={`hidden items-center gap-1.5 rounded-full px-5 min-h-[40px] text-sm font-semibold transition-all sm:inline-flex ${
-                  isSolid
-                    ? 'bg-[#032568] text-white hover:bg-[#123E98]'
-                    : 'bg-white text-[#0C0D10] hover:bg-slate-100'
-                }`}
+                className="hidden min-h-[40px] items-center gap-1.5 rounded-full bg-white px-5 text-sm font-semibold text-[#0C0D10] transition-all hover:bg-slate-100 sm:inline-flex"
               >
                 Free Trial
               </Link>
@@ -155,11 +131,7 @@ export default function Navbar({ transparentOverHero = false, onOpenTrial }) {
               }}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
-              className={`inline-flex h-11 w-11 items-center justify-center rounded-full border transition-colors md:hidden ${
-                isSolid
-                  ? 'border-black/15 text-[#0C0D10] hover:border-[#032568]'
-                  : 'border-white/25 text-white hover:border-white'
-              }`}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:border-white md:hidden"
             >
               {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
