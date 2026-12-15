@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
@@ -108,6 +108,7 @@ export default function HomePage({ onToast }) {
 
   // Coaches carousel state
   const [coachIdx, setCoachIdx] = useState(0);
+  const [coachDir, setCoachDir] = useState(1);
 
   // Membership billing toggle
   const [billing, setBilling] = useState('monthly'); // 'monthly' | 'yearly'
@@ -544,54 +545,55 @@ export default function HomePage({ onToast }) {
                 Certified, full-time and on the floor
               </span>
 
-              <div className="relative mx-auto mt-10 flex min-h-[380px] max-w-5xl items-center justify-center sm:min-h-[460px]">
-                {/* Background oversized two-tone statement */}
-                <h2
-                  aria-hidden="true"
-                  className="font-grotesk pointer-events-none select-none font-normal tracking-tight text-white"
-                  style={{ fontSize: 'clamp(2.4rem, 7vw, 5.6rem)', lineHeight: 1.02 }}
-                >
-                  <span className="block">Skilled</span>
-                  <span className="block text-white/50">Quality-Focused</span>
-                  <span className="block">Instructor</span>
-                </h2>
+              <h2
+                className="font-grotesk mx-auto mt-6 max-w-4xl font-normal tracking-tight text-white"
+                style={{ fontSize: 'clamp(2.2rem, 6vw, 4.6rem)', lineHeight: 1.02 }}
+              >
+                Skilled <span className="text-white/55">Quality-Focused</span> Instructor
+              </h2>
 
-                {/* Slightly tilted coach card */}
-                <motion.div
-                  key={`${activeCoach.gymSlug}-${activeCoach.id}`}
-                  initial={{ opacity: 0, scale: 0.96, rotate: -3 }}
-                  animate={{ opacity: 1, scale: 1, rotate: -2 }}
-                  transition={{ duration: 0.32 }}
-                  className="absolute z-10 w-[260px] overflow-hidden rounded-[26px] bg-[#0C0D10] shadow-2xl sm:w-[300px]"
-                >
-                  <div className="relative aspect-[3/4]">
-                    <img
-                      src={getTrainerPhoto(activeCoach, coachIdx)}
-                      alt={activeCoach.name}
-                      className="h-full w-full object-cover"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 p-5 text-left text-white">
-                      <p className="text-lg font-semibold leading-tight">{activeCoach.name}</p>
-                      <p className="mt-0.5 text-xs text-white/75">{activeCoach.speciality}</p>
-                      <p className="mt-1 text-[11px] text-[#93C5FD]">{activeCoach.gymName}</p>
+              <div className="relative mx-auto mt-10 flex min-h-[380px] max-w-md items-center justify-center sm:min-h-[420px]">
+                {/* Smoothly animated coach card */}
+                <AnimatePresence mode="wait" custom={coachDir}>
+                  <motion.div
+                    key={`${activeCoach.gymSlug}-${activeCoach.id}`}
+                    custom={coachDir}
+                    initial={{ opacity: 0, x: coachDir * 64, scale: 0.94, rotate: coachDir * 3 }}
+                    animate={{ opacity: 1, x: 0, scale: 1, rotate: -1.5 }}
+                    exit={{ opacity: 0, x: -coachDir * 64, scale: 0.94, rotate: -coachDir * 3 }}
+                    transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                    className="w-[260px] overflow-hidden rounded-[26px] border border-white/15 bg-[#0C0D10] shadow-2xl sm:w-[300px]"
+                  >
+                    <div className="relative aspect-[3/4]">
+                      <img
+                        src={getTrainerPhoto(activeCoach, coachIdx)}
+                        alt={activeCoach.name}
+                        className="h-full w-full object-cover"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent"
+                      />
+                      <div className="absolute inset-x-0 bottom-0 p-5 text-left text-white">
+                        <p className="text-lg font-semibold leading-tight">{activeCoach.name}</p>
+                        <p className="mt-0.5 text-xs text-white/75">{activeCoach.speciality}</p>
+                        <p className="mt-1 text-[11px] text-[#93C5FD]">{activeCoach.gymName}</p>
+                      </div>
                     </div>
-                  </div>
-                </motion.div>
+                  </motion.div>
+                </AnimatePresence>
               </div>
 
-              {/* Circular prev/next arrows + dots */}
+              {/* Circular prev/next arrows + crisp white dots */}
               <div className="mt-8 flex items-center justify-center gap-3">
                 <button
                   type="button"
-                  onClick={() =>
-                    setCoachIdx((i) => (i - 1 + coachesList.length) % coachesList.length)
-                  }
+                  onClick={() => {
+                    setCoachDir(-1);
+                    setCoachIdx((i) => (i - 1 + coachesList.length) % coachesList.length);
+                  }}
                   aria-label="Previous coach"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/15 bg-white text-[#0C0D10] transition-colors hover:border-[#0C0D10]"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white text-[#0C0D10] transition-transform hover:scale-105"
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </button>
@@ -600,21 +602,27 @@ export default function HomePage({ onToast }) {
                     <button
                       key={i}
                       type="button"
-                      onClick={() => setCoachIdx(i)}
+                      onClick={() => {
+                        setCoachDir(i >= coachIdx ? 1 : -1);
+                        setCoachIdx(i);
+                      }}
                       aria-label={`View coach ${i + 1}`}
-                      className={`h-2 rounded-full transition-all ${
+                      className={`h-2 rounded-full transition-all duration-300 ${
                         i === coachIdx % coachesList.length
-                          ? 'w-5 bg-[#032568]'
-                          : 'w-2 bg-black/20'
+                          ? 'w-6 bg-white'
+                          : 'w-2 bg-white/30 hover:bg-white/60'
                       }`}
                     />
                   ))}
                 </div>
                 <button
                   type="button"
-                  onClick={() => setCoachIdx((i) => (i + 1) % coachesList.length)}
+                  onClick={() => {
+                    setCoachDir(1);
+                    setCoachIdx((i) => (i + 1) % coachesList.length);
+                  }}
                   aria-label="Next coach"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#0C0D10] text-white transition-colors hover:bg-[#032568]"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#0C0D10] text-white transition-transform hover:scale-105 hover:bg-[#123E98]"
                 >
                   <ArrowRight className="h-4 w-4" />
                 </button>
