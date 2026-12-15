@@ -1,224 +1,237 @@
-import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import {
-  Dumbbell,
-  Menu,
-  X,
-  Volume2,
-  VolumeX,
-  Box,
-  CreditCard,
-  LayoutGrid,
-  Shield,
-} from 'lucide-react';
-import { useAppStore } from '../../store/useAppStore';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Activity, Menu, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { playClickSound } from '../../utils/sound';
 
-export default function Navbar({
-  onSwitchTo3D,
-  show3DButton = true,
-  gymName,
-  backToLobby = false,
-}) {
-  const [mobileOpen, setMobileOpen] = useState(false);
+const NAV_LINKS = [
+  { to: '/', label: 'Home' },
+  { to: '/gyms', label: 'All Gyms' },
+  { to: '/about', label: 'About' },
+];
+
+export default function Navbar({ transparentOverHero = false, onOpenTrial }) {
   const location = useLocation();
-  const navigate = useNavigate();
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  const soundOn = useAppStore((s) => s.soundOn);
-  const toggleSound = useAppStore((s) => s.toggleSound);
-  const setView = useAppStore((s) => s.setView);
-  const adminSession = useAppStore((s) => s.adminSession);
-  const openMembershipModal = useAppStore((s) => s.openMembershipModal);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 36);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-  const gymRouteMatch = location.pathname.match(/^\/gym\/([^/]+)/);
-  const currentGymSlug = gymRouteMatch ? gymRouteMatch[1] : null;
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
 
-  const handleOpenPass = () => {
-    playClickSound();
-    openMembershipModal(currentGymSlug);
-    setMobileOpen(false);
-  };
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
 
-  const handle3DSwitch = () => {
-    playClickSound();
-    setView('3d');
-    if (onSwitchTo3D) {
-      onSwitchTo3D();
-    } else {
-      navigate('/');
-    }
-    setMobileOpen(false);
-  };
-
-  const handleToggleSound = () => {
-    toggleSound();
-    playClickSound();
-  };
-
-  const navLinks = [
-    { to: '/', label: '3D Lobby', icon: Box },
-    { to: '/gyms', label: 'All Gyms', icon: LayoutGrid },
-    { to: '/about', label: 'About' },
-    {
-      to: adminSession ? '/admin' : '/admin/login',
-      label: adminSession ? 'Admin Panel' : 'Owner Login',
-      icon: Shield,
-    },
-  ];
-
-  const isActive = (path) => {
-    if (path === '/') return location.pathname === '/';
-    return location.pathname.startsWith(path);
-  };
+  const isLightMode = transparentOverHero && !scrolled && !menuOpen;
+  const isSolid = !isLightMode;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 text-slate-900 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-3">
+    <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-[#032568] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white"
+      >
+        Skip to content
+      </a>
+      <header
+        className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
+          isSolid
+            ? 'border-b border-black/[0.06] bg-white/92 text-[#0C0D10] backdrop-blur-xl'
+            : 'bg-transparent text-white'
+        }`}
+      >
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link
             to="/"
-            onClick={() => {
-              playClickSound();
-              setView('3d');
-            }}
-            className="flex items-center gap-2.5 rounded-lg px-1 text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gym)]"
+            onClick={() => playClickSound()}
+            className="flex min-h-[44px] items-center gap-2"
           >
             <span
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-100"
-              style={{ boxShadow: '0 0 18px color-mix(in srgb, var(--gym) 25%, transparent)' }}
+              className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
+                isSolid ? 'bg-[#032568] text-white' : 'bg-white/15 text-white backdrop-blur'
+              }`}
             >
-              <Dumbbell className="h-5 w-5" style={{ color: 'var(--gym-ink, var(--gym))' }} />
+              <Activity className="h-4 w-4" strokeWidth={2.2} />
             </span>
-            <span className="font-display text-2xl tracking-wider text-slate-900">GYMVERSE</span>
+            <span
+              className={`font-grotesk text-lg font-bold tracking-[0.06em] uppercase ${
+                isSolid ? 'text-[#0C0D10]' : 'text-white'
+              }`}
+            >
+              GYMVERSE
+            </span>
           </Link>
 
-          {gymName && (
-            <div className="hidden items-center gap-2 sm:flex">
-              <span className="text-slate-300">/</span>
-              <span
-                className="rounded-full border border-slate-200 bg-slate-100 px-3 py-0.5 text-xs font-semibold tracking-wide text-slate-800"
-                style={{ borderColor: 'color-mix(in srgb, var(--gym) 45%, transparent)' }}
-              >
-                {gymName}
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* Desktop nav */}
-        <nav aria-label="Primary navigation" className="hidden items-center gap-1.5 md:flex">
-          {navLinks.map((item) => {
-            const active = isActive(item.to);
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={() => {
-                  playClickSound();
-                  if (item.to === '/') setView('3d');
-                }}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                  active
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleOpenPass}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-900 transition-colors hover:border-[var(--gym)] hover:bg-slate-200/70"
-          >
-            <CreditCard className="h-3.5 w-3.5" style={{ color: 'var(--gym-ink, var(--gym))' }} />
-            <span className="hidden sm:inline">Membership</span>
-            <span className="sm:hidden">Pass</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleToggleSound}
-            aria-label={soundOn ? 'Mute UI sound effects' : 'Enable UI sound effects'}
-            title={soundOn ? 'Sound On' : 'Sound Muted'}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-900"
-          >
-            {soundOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-          </button>
-
-          {show3DButton && (
-            <button
-              type="button"
-              onClick={handle3DSwitch}
-              className="gym-btn hidden items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs uppercase tracking-wider transition-transform active:scale-95 sm:inline-flex"
-            >
-              <Box className="h-3.5 w-3.5" />
-              {backToLobby ? '3D Lobby' : '3D View'}
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileOpen}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-900 md:hidden"
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile drawer */}
-      {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white/95 px-4 py-3 md:hidden">
-          <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-            {navLinks.map((item) => {
-              const active = isActive(item.to);
+          <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
+            {NAV_LINKS.map((item) => {
+              const active =
+                item.to === '/'
+                  ? location.pathname === '/'
+                  : location.pathname.startsWith(item.to);
               return (
                 <Link
                   key={item.to}
                   to={item.to}
-                  onClick={() => {
-                    playClickSound();
-                    if (item.to === '/') setView('3d');
-                    setMobileOpen(false);
-                  }}
-                  className={`rounded-lg px-3 py-2.5 text-sm font-medium ${
-                    active
-                      ? 'bg-slate-900 text-white'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  onClick={() => playClickSound()}
+                  className={`relative inline-flex min-h-[44px] items-center rounded-full px-4 text-sm font-medium transition-colors duration-200 ${
+                    isSolid
+                      ? active
+                        ? 'text-white'
+                        : 'text-[#525866] hover:text-[#0C0D10]'
+                      : active
+                      ? 'text-white'
+                      : 'text-white/75 hover:text-white'
                   }`}
                 >
-                  {item.label}
+                  {active && (
+                    <motion.span
+                      layoutId="nav-active-pill"
+                      transition={{ type: 'spring', stiffness: 400, damping: 34 }}
+                      className={`absolute inset-x-0 inset-y-1.5 -z-10 rounded-full ${
+                        isSolid ? 'bg-[#032568]' : 'border border-white/25 bg-white/15 backdrop-blur'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10">{item.label}</span>
                 </Link>
               );
             })}
-            <button
-              type="button"
-              onClick={handleOpenPass}
-              className="mt-1 flex w-full items-center gap-2 rounded-lg border border-slate-200 bg-slate-100 px-3 py-2.5 text-sm font-medium text-slate-900 hover:bg-slate-200/70"
-            >
-              <CreditCard className="h-4 w-4" style={{ color: 'var(--gym-ink, var(--gym))' }} />
-              Membership Pass
-            </button>
-            {show3DButton && (
+          </nav>
+
+          <div className="flex items-center gap-2.5">
+            {onOpenTrial ? (
               <button
                 type="button"
-                onClick={handle3DSwitch}
-                className="gym-btn mt-2 flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs uppercase tracking-wider"
+                onClick={() => {
+                  playClickSound();
+                  onOpenTrial();
+                }}
+                className={`hidden items-center gap-1.5 rounded-full px-5 min-h-[40px] text-sm font-semibold transition-all sm:inline-flex ${
+                  isSolid
+                    ? 'bg-[#032568] text-white hover:bg-[#123E98]'
+                    : 'bg-white text-[#0C0D10] hover:bg-slate-100'
+                }`}
               >
-                <Box className="h-4 w-4" />
-                {backToLobby ? 'Enter 3D Lobby' : 'Switch to 3D View'}
+                Free Trial
               </button>
+            ) : (
+              <Link
+                to="/about#partner"
+                onClick={() => playClickSound()}
+                className={`hidden items-center gap-1.5 rounded-full px-5 min-h-[40px] text-sm font-semibold transition-all sm:inline-flex ${
+                  isSolid
+                    ? 'bg-[#032568] text-white hover:bg-[#123E98]'
+                    : 'bg-white text-[#0C0D10] hover:bg-slate-100'
+                }`}
+              >
+                Free Trial
+              </Link>
             )}
-          </nav>
+
+            <button
+              type="button"
+              onClick={() => {
+                playClickSound();
+                setMenuOpen((v) => !v);
+              }}
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              className={`inline-flex h-11 w-11 items-center justify-center rounded-full border transition-colors md:hidden ${
+                isSolid
+                  ? 'border-black/15 text-[#0C0D10] hover:border-[#032568]'
+                  : 'border-white/25 text-white hover:border-white'
+              }`}
+            >
+              {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
-      )}
-    </header>
+      </header>
+
+      {/* Full-screen mobile menu sheet */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-30 flex flex-col justify-between bg-[#032568] px-6 pb-10 pt-24 text-white md:hidden"
+          >
+            <nav aria-label="Mobile navigation" className="flex flex-col divide-y divide-white/15">
+              {NAV_LINKS.map((item, idx) => (
+                <motion.div
+                  key={item.to}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.04 * idx }}
+                >
+                  <Link
+                    to={item.to}
+                    onClick={() => {
+                      playClickSound();
+                      setMenuOpen(false);
+                    }}
+                    className="font-volta-display flex min-h-[72px] items-center justify-between text-4xl text-white transition-opacity hover:opacity-80"
+                  >
+                    <span>{item.label}</span>
+                    <span className="text-xl opacity-60">→</span>
+                  </Link>
+                </motion.div>
+              ))}
+            </nav>
+
+            <div className="space-y-3">
+              {onOpenTrial ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenTrial();
+                  }}
+                  className="btn-volta-white flex w-full items-center justify-center py-3.5 text-base"
+                >
+                  Claim Free Trial
+                </button>
+              ) : (
+                <Link
+                  to="/gyms"
+                  onClick={() => setMenuOpen(false)}
+                  className="btn-volta-white flex w-full items-center justify-center py-3.5 text-base"
+                >
+                  Explore Clubs
+                </Link>
+              )}
+              <Link
+                to="/about#partner"
+                onClick={() => setMenuOpen(false)}
+                className="flex min-h-[44px] w-full items-center justify-center rounded-full border border-white/30 py-3 text-sm font-medium text-white"
+              >
+                Own a gym? List it on GYMVERSE
+              </Link>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

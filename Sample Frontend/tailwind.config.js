@@ -4,19 +4,20 @@ export default {
   theme: {
     extend: {
       colors: {
-        bg: 'var(--bg)',
-        panel: 'var(--panel)',
-        ink: 'var(--text)',
-        muted: 'var(--muted)',
-        primary: '#FF3B3B',
-        secondary: '#19E3FF',
+        bg: '#0B0D10',
+        surface: '#12151A',
+        card: '#181C22',
+        ink: '#F5F7FA',
+        muted: '#94A3B8',
+        accent: 'var(--accent)',
       },
       fontFamily: {
-        display: ['"Bebas Neue"', 'sans-serif'],
-        sans: ['"Inter"', 'system-ui', 'sans-serif'],
+        display: ['"Anton"', 'Impact', 'sans-serif'],
+        grotesk: ['"Space Grotesk"', '"Inter"', 'sans-serif'],
+        sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
       },
       borderRadius: {
-        glass: '16px',
+        card: '18px',
       },
     },
   },

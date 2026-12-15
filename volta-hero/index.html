@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VOLTA — Build Faster</title>
+    <meta
+      name="description"
+      content="VOLTA — The gym built for real progress. Open 24/7 with 60+ classes every week."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,400;1,500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="navbar" id="navbar">
+      <div class="navbar-inner">
+        <a href="#hero" class="brand" aria-label="VOLTA Home">
+          <svg
+            class="brand-mark"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M3 16.5L8.5 7.5L12 13L15.5 7.5L21 16.5"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>VOLTA</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#about">About</a>
+          <a href="#classes">Classes</a>
+          <a href="#coaches">Coaches</a>
+          <a href="#facilities">Facilities</a>
+          <a href="#membership">Membership</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="#membership" class="btn-pill">Free Trial</a>
+          <button
+            type="button"
+            class="menu-toggle"
+            id="menu-toggle"
+            aria-label="Toggle menu"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+          >
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation" hidden>
+        <a href="#about">About</a>
+        <a href="#classes">Classes</a>
+        <a href="#coaches">Coaches</a>
+        <a href="#facilities">Facilities</a>
+        <a href="#membership">Membership</a>
+        <a href="#membership" class="btn-pill mobile-cta">Free Trial</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="hero" aria-label="VOLTA Hero">
+        <video
+          id="hero-video"
+          class="hero-video"
+          src="assets/3d-vid.mp4"
+          autoplay
+          loop
+          muted
+          playsinline
+          preload="auto"
+          aria-hidden="true"
+        ></video>
+
+        <div class="hero-overlay" aria-hidden="true"></div>
+
+        <div class="hero-content">
+          <div class="hero-center">
+            <h1 class="hero-headline reveal reveal-1">BUILD FASTER</h1>
+
+            <ul class="hero-stats reveal reveal-2" aria-label="Club highlights">
+              <li>Open 24/7</li>
+              <li>60+ Classes Every Week</li>
+              <li>First Week Free</li>
+            </ul>
+          </div>
+
+          <div class="hero-bottom">
+            <p class="hero-tagline reveal reveal-3">
+              The gym built for real <em>progress</em>
+            </p>
+
+            <aside class="glass-card reveal reveal-4" aria-label="Active members">
+              <div class="card-top">
+                <strong class="card-stat">6K+</strong>
+                <span class="card-rings" aria-hidden="true">
+                  <i></i><i></i><i></i>
+                </span>
+              </div>
+              <p class="card-caption">Active members across 4 clubs</p>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>

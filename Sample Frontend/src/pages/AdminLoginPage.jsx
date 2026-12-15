@@ -1,282 +1,137 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Eye, EyeOff, KeyRound, Lock, ShieldCheck, Sparkles } from 'lucide-react';
-import MembershipCard from '../components/ui/MembershipCard';
-import { adminLogin, getGymBySlug } from '../services/api';
+import { ArrowLeft, KeyRound, Lock } from 'lucide-react';
+import { adminLogin } from '../services/api';
 import { useAppStore } from '../store/useAppStore';
-import { playClickSound } from '../utils/sound';
+import { setPageMeta } from '../utils/seo';
 
 export default function AdminLoginPage() {
   const navigate = useNavigate();
   const adminSession = useAppStore((s) => s.adminSession);
   const setAdminSession = useAppStore((s) => s.setAdminSession);
-  const openMembershipModal = useAppStore((s) => s.openMembershipModal);
-
-  const [demoGym, setDemoGym] = useState(null);
-  const [selectedTier, setSelectedTier] = useState(null);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    setPageMeta({
+      title: 'Owner Login — GYMVERSE',
+      description: 'Sign in to manage your gym profile, plans, coaches, offers, and enquiries.',
+    });
     if (adminSession) {
       navigate('/admin', { replace: true });
     }
   }, [adminSession, navigate]);
 
-  useEffect(() => {
-    getGymBySlug('iron-forge')
-      .then((g) => {
-        if (g) {
-          setDemoGym(g);
-          setSelectedTier(g.plans?.find((p) => Number(p.duration_months) === 3) || g.plans?.[0] || null);
-        }
-      })
-      .catch(() => {});
-  }, []);
-
   const handleSubmit = async (e) => {
     e.preventDefault();
-    playClickSound();
     setError('');
-
     if (!email.trim() || !password) {
-      setError('Please enter both your owner email and locker PIN / password.');
+      setError('Enter both email and password.');
       return;
     }
-
     setLoading(true);
     try {
       const session = await adminLogin(email.trim(), password);
       setAdminSession(session);
       navigate('/admin', { replace: true });
     } catch (err) {
-      setError(err?.message || 'Invalid credentials. Try the demo credentials below.');
+      setError(err?.message || 'Invalid credentials.');
     } finally {
       setLoading(false);
     }
   };
 
-  const fillDemo = () => {
-    playClickSound();
-    setEmail('admin@ironforge.com');
-    setPassword('admin123');
-    setError('');
-  };
-
   return (
-    <main
-      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F4F6FA] px-4 py-12 text-slate-900"
-      style={{ '--gym': '#FF3B3B' }}
+    <div
+      className="flex min-h-[100svh] flex-col items-center justify-center bg-[#0A0A0B] px-4 py-12 text-[#F4F4F5]"
+      style={{ '--accent': '#C6FF3D' }}
     >
-      {/* Daylight architectural locker-room ambient wash */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(circle at 50% 20%, rgba(255,59,59,0.10), transparent 55%), linear-gradient(180deg, #F8FAFC 0%, #EEF2F7 100%)',
-        }}
-      />
+      <Link
+        to="/"
+        className="mb-6 inline-flex min-h-[44px] items-center gap-2 text-sm text-[#9B9BA4] hover:text-[#F4F4F5]"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back to GYMVERSE
+      </Link>
 
-      <div className="relative z-10 w-full max-w-4xl">
-        <Link
-          to="/"
-          onClick={playClickSound}
-          className="mb-5 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-600 transition-colors hover:text-slate-900"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to 3D Lobby
-        </Link>
+      <div className="w-full max-w-md rounded-[24px] border border-white/[0.08] bg-[#121214] p-6 sm:p-8">
+        <div className="flex items-center gap-3">
+          <span
+            className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-[#17171A]"
+            style={{ color: 'var(--accent)' }}
+          >
+            <Lock className="h-5 w-5" />
+          </span>
+          <div>
+            <h1 className="font-display-tight text-3xl text-[#F4F4F5]">Owner Login</h1>
+            <p className="text-xs text-[#9B9BA4]">Manage your gym page and enquiries</p>
+          </div>
+        </div>
 
-        <div className="grid items-center gap-8 lg:grid-cols-12">
-        {/* Daylight Steel Locker-Room Door Frame */}
-        <section
-          aria-labelledby="locker-login-heading"
-          className="relative overflow-hidden rounded-2xl border border-slate-300/80 bg-gradient-to-b from-white via-[#F1F5F9] to-[#E2E8F0] p-6 shadow-[0_24px_60px_rgba(15,23,42,0.12)] sm:p-8 lg:col-span-6"
-        >
-          {/* Top neon LED strip */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-1 bg-[var(--gym)] shadow-[0_0_20px_var(--gym)]"
-          />
-
-          {/* Brushed aluminum locker vents */}
-          <div aria-hidden="true" className="mb-5 flex items-center justify-between">
-            <div className="flex gap-1.5">
-              {[0, 1, 2, 3, 4].map((slot) => (
-                <span key={slot} className="h-1.5 w-6 rounded-full bg-slate-300 ring-1 ring-slate-400/30" />
-              ))}
-            </div>
-            <span className="rounded border border-slate-300 bg-white/80 px-2 py-0.5 font-mono text-[10px] tracking-widest text-slate-600">
-              LOCKER #01
-            </span>
+        <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+          <div>
+            <label htmlFor="admin-email" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#9B9BA4]">
+              Email
+            </label>
+            <input
+              id="admin-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="admin@ironforge.com"
+              className="min-h-[46px] w-full rounded-xl border border-white/10 bg-[#0A0A0B] px-3.5 text-base text-[#F4F4F5] placeholder:text-[#9B9BA4]/60 focus:border-[var(--accent)] focus:outline-none"
+            />
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-600 shadow-sm">
-              <Lock className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 id="locker-login-heading" className="font-display text-3xl tracking-wider text-slate-900">
-                OWNER LOCKER ACCESS
-              </h1>
-              <p className="text-xs text-slate-600">
-                Manage your gym profile, plans, classes, offers &amp; leads
-              </p>
-            </div>
-          </div>
-
-          {/* Demo credentials hint */}
-          <div className="mt-5 rounded-xl border border-sky-200 bg-sky-50/90 p-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-sky-700">
-                <Sparkles className="h-3.5 w-3.5" />
-                Demo Owner Credentials
-              </div>
-              <button
-                type="button"
-                onClick={fillDemo}
-                className="rounded-md border border-sky-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-sky-700 hover:bg-sky-100"
-              >
-                Auto-fill
-              </button>
-            </div>
-            <p className="mt-1.5 font-mono text-xs text-slate-700">
-              Email: <span className="font-semibold text-slate-900">admin@ironforge.com</span>
-              <br />
-              Pass: <span className="font-semibold text-slate-900">admin123</span>
-            </p>
+          <div>
+            <label htmlFor="admin-password" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#9B9BA4]">
+              Password
+            </label>
+            <input
+              id="admin-password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              className="min-h-[46px] w-full rounded-xl border border-white/10 bg-[#0A0A0B] px-3.5 text-base text-[#F4F4F5] placeholder:text-[#9B9BA4]/60 focus:border-[var(--accent)] focus:outline-none"
+            />
           </div>
 
           {error && (
-            <div
-              role="alert"
-              className="mt-4 rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
-            >
+            <p role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-300">
               {error}
-            </div>
+            </p>
           )}
 
-          <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
-            <div>
-              <label htmlFor="admin-email" className="block text-xs font-medium text-slate-700">
-                Owner Email
-              </label>
-              <input
-                id="admin-email"
-                type="email"
-                autoComplete="username"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@ironforge.com"
-                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[var(--gym)] focus:outline-none"
-              />
-            </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn-accent flex w-full items-center justify-center gap-2 py-3 text-sm uppercase tracking-wider disabled:opacity-60"
+          >
+            <KeyRound className="h-4 w-4" />
+            {loading ? 'Signing in...' : 'Sign In'}
+          </button>
+        </form>
 
-            <div>
-              <label htmlFor="admin-password" className="block text-xs font-medium text-slate-700">
-                Password
-              </label>
-              <div className="relative mt-1.5">
-                <input
-                  id="admin-password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[var(--gym)] focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-500 hover:text-slate-900"
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="gym-btn flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-xs uppercase tracking-wider transition-transform active:scale-[0.99] disabled:opacity-60"
-            >
-              <KeyRound className="h-4 w-4" />
-              {loading ? 'Unlocking Locker...' : 'Unlock Dashboard'}
-            </button>
-          </form>
-
-          {/* Bottom locker handle detail */}
-          <div className="mt-6 flex items-center justify-between border-t border-slate-300/70 pt-4 text-[11px] text-slate-600">
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-              Local Demo Session
-            </span>
-            <Link to="/gyms" className="font-medium hover:text-slate-900">
-              Browse 2D Directory →
-            </Link>
-          </div>
-        </section>
-
-        {/* Owner Live Pass Preview & Studio Card */}
-        <aside aria-label="Club membership pass preview" className="space-y-4 lg:col-span-6">
-          <div className="glass-panel overflow-hidden">
-            <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-900">
-              <img
-                src={demoGym?.cover_image || '/images/gym-strength.jpg'}
-                alt="Iron Forge Fitness studio floor"
-                className="h-full w-full object-cover"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent"
-              />
-              <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between">
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-red-400">
-                    Partner Studio Portal
-                  </p>
-                  <p className="font-display text-2xl tracking-wide text-white">
-                    {demoGym?.name || 'IRON FORGE FITNESS'}
-                  </p>
-                </div>
-                <span className="rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-slate-900">
-                  {demoGym?.area || 'Bypass Road'}
-                </span>
-              </div>
-            </div>
-            <div className="p-4">
-              <p className="text-xs leading-relaxed text-slate-600">
-                Sign in to live-edit your club&apos;s neon color, plans, classes, gallery, and
-                instant digital member pass.
-              </p>
-            </div>
-          </div>
-          <MembershipCard
-            gym={
-              demoGym || {
-                name: 'IRON FORGE FITNESS',
-                slug: 'iron-forge',
-                area: 'Bypass Road',
-                theme_color: '#FF3B3B',
-                starting_price: 1199,
-              }
-            }
-            selectedPlan={selectedTier}
-            plans={demoGym?.plans || []}
-            onSelectPlan={setSelectedTier}
-            onClaim={() => openMembershipModal('iron-forge')}
-            theme="light"
-          />
-        </aside>
+        <div className="mt-6 rounded-2xl border border-white/[0.08] bg-[#17171A] p-4 text-xs text-[#9B9BA4]">
+          <p className="font-bold uppercase tracking-wider text-[#F4F4F5]">Demo Credentials</p>
+          <p className="mt-1">Email: <code className="text-[var(--accent)]">admin@ironforge.com</code></p>
+          <p>Password: <code className="text-[var(--accent)]">admin123</code></p>
+          <button
+            type="button"
+            onClick={() => {
+              setEmail('admin@ironforge.com');
+              setPassword('admin123');
+            }}
+            className="mt-2.5 font-semibold text-[var(--accent)] underline underline-offset-4"
+          >
+            Auto-fill demo login
+          </button>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
